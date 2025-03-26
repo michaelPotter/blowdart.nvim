@@ -49,6 +49,7 @@ function M.create_buf(dir, slug)
 		vim.cmd("e " .. file:gsub("%%", "\\%%"))
 	end)
 	vim.api.nvim_set_option_value('filetype', constants.FILETYPE, {buf = b})
+	vim.api.nvim_set_option_value('swapfile', false, {buf = b})
 
 	-- Map enter in the marks list to open the file.
 	vim.keymap.set('n', '<enter>', function()
