@@ -198,10 +198,9 @@ function M.window()
 	})
 	vim.api.nvim_set_option_value('number', true, { win = win })
 
-	-- TODO close the win if it loses focus
 	vim.api.nvim_create_autocmd({"BufLeave"}, {
 		callback = function()
-
+			vim.api.nvim_win_close(win, true)
 		end,
 		buffer = b,
 		once = true,
