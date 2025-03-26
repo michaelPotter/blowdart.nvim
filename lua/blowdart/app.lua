@@ -178,12 +178,17 @@ end
 
 --- Open a window for the marks list.
 function M.window()
-	-- TODO close the window if open
 
 	local height = 10;
 	local width = 80;
 
 	local b, d = M.get_meta()
+
+	-- Close window if already open.
+	if vim.api.nvim_get_current_buf() == b then
+		vim.cmd('silent x')
+		return
+	end
 
 	local win = vim.api.nvim_open_win(b, true, {
 		relative  = "editor",
