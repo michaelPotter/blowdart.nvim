@@ -56,6 +56,7 @@ function M.create_buf(dir, slug)
 		local linenum = vim.api.nvim_win_get_cursor(0)[1]
 		M.nav(linenum)()
 	end, { buffer = b })
+	-- Esc closes the marks list.
 	vim.keymap.set('n', '<esc>', function() vim.cmd('silent x') end, { buffer = b })
 
 	vim.api.nvim_create_autocmd({"BufWritePost"}, {
@@ -173,7 +174,7 @@ function M.mark()
 	local name = vim.api.nvim_buf_get_name(0):gsub(d:gsub("-", "%%-") .. "/", "")
 	vim.api.nvim_buf_set_lines(b, fromto[1], fromto[2], false, { name })
 	vim.api.nvim_buf_call(b, function() vim.cmd("silent w") end)
-	vim.cmd 'mes'
+	M.track_bufs()
 end
 
 --- Open a window for the marks list.
@@ -203,6 +204,7 @@ function M.window()
 	})
 	vim.api.nvim_set_option_value('number', true, { win = win })
 
+	-- Close the window if it loses focus
 	vim.api.nvim_create_autocmd({"BufLeave"}, {
 		callback = function()
 			vim.api.nvim_win_close(win, true)
