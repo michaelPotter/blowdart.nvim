@@ -30,7 +30,7 @@ function M.marks_file(dir, slug)
 end
 
 --- Find the marks list buffer id if it is already open.
-function M.get_buf(dir, slug)
+function M.find_buf(dir, slug)
 	local file = M.marks_file(dir, slug)
 	--- @type integer
 	return vim.tbl_filter(function(b)
@@ -72,7 +72,7 @@ end
 function M.get_meta()
 	local dir, slug = M.key_by()
 	dir = vim.fs.normalize(dir)
-	local b = M.get_buf(dir, slug) or M.create_buf(dir, slug)
+	local b = M.find_buf(dir, slug) or M.create_buf(dir, slug)
 	-- TODO I need to think through how to do this. Files can be pathed in so many ways it's tricky to get right.
 	--
 	-- Observation: the first time you edit a file, the display name will be the path you typed in. E.g. if you're in ~/.config/nvim/ you might run :e ../../.config/nvim/init.lua and that's the display name. As soon as you :cd anywhere, the file becomes A) the relative path from cwd if the file is under cwd or B) a path starting at ~
@@ -148,6 +148,7 @@ function M.track_bufs()
 						vim.fn.bufload(b)
 					end
 					local updated = ("%s %d:%d"):format(file, pos[1], pos[2])
+					vim.api.nvim_buf_call(b, function() vim.cmd('silent e') end)
 					vim.api.nvim_buf_set_lines(b, i-1, i, false, { updated })
 					vim.api.nvim_buf_call(b, function() vim.cmd('silent w') end)
 				end,
@@ -165,6 +166,7 @@ function M.mark()
 		vim.fn.bufload(b)
 	end
 
+	vim.api.nvim_buf_call(b, function() vim.cmd('silent e') end)
 	local lines = vim.api.nvim_buf_get_lines(b, 0, -1, false)
 	local fromto = (#lines == 1 and lines[1] == "") and {0, 1} or {-1, -1}
 
