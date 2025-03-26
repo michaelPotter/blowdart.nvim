@@ -122,7 +122,7 @@ function M.nav(i)
 		end
 		local x = M.parse_line(linetext)
 		if b == vim.api.nvim_get_current_buf() then
-			vim.cmd.wq()
+			vim.cmd('silent x')
 		end
 		vim.cmd.e(x.file)
 		vim.api.nvim_win_set_cursor(0, x.pos)
