@@ -153,8 +153,7 @@ function M.track_bufs()
 					vim.api.nvim_buf_set_lines(b, i-1, i, false, { updated })
 					vim.api.nvim_buf_call(b, function() vim.cmd('silent w') end)
 				end,
-				-- TODO this doesn't work if the buffer filename is an absolute path
-				pattern = file,
+				pattern = vim.startswith(file, '/') and file or vim.fs.joinpath(d, file),
 				group = constants.AUGROUP_BUFS,
 			})
 		end)
