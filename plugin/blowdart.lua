@@ -25,7 +25,7 @@ end
 -- I'm devving, I DON'T want to wait for a BufEnter event to do tracking.
 -- Instead I'll have my devhook function do it, and since that overwrites the
 -- bufs augroup, this won't run again.
-vim.api.nvim_create_autocmd({"BufEnter"}, {
+vim.api.nvim_create_autocmd({"VimEnter"}, {
 	group = constants.AUGROUP_BUFS,
 	callback = setup,
 	once = true,
