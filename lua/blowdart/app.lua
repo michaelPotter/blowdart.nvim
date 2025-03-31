@@ -180,7 +180,6 @@ end
 function M.window()
 
 	local height = 10;
-	local width = 80;
 
 	local b, d = M.get_meta()
 
@@ -189,6 +188,12 @@ function M.window()
 		vim.cmd('silent x')
 		return
 	end
+
+	vim.fn.bufload(b)
+	local width = vim.iter(vim.api.nvim_buf_get_lines(b, 0, -1, false))
+		:fold(80, function(acc, line)
+			return math.max(acc, #line)
+		end) + 5
 
 	local win = vim.api.nvim_open_win(b, true, {
 		relative  = "editor",
