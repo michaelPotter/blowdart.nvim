@@ -168,7 +168,21 @@ function M.mark()
 
 	vim.api.nvim_buf_call(b, function() vim.cmd('silent e') end)
 	local lines = vim.api.nvim_buf_get_lines(b, 0, -1, false)
-	local fromto = (#lines == 1 and lines[1] == "") and {0, 1} or {-1, -1}
+	local fromto
+	if (#lines == 1 and lines[1] == "") then
+		-- The buffer is empty, overwite instead of appending.
+		fromto = {0, 1}
+	else
+		-- Append before the first --, or the end of the buffer.
+		local i = 0
+		for k, l in pairs(lines) do
+			if l == "--" then
+				break
+			end
+			i = i + 1
+		end
+		fromto = {i, i}
+	end
 
 	local name = vim.api.nvim_buf_get_name(0):gsub(d:gsub("-", "%%-") .. "/", "")
 	vim.api.nvim_buf_set_lines(b, fromto[1], fromto[2], false, { name })
