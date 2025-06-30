@@ -122,6 +122,9 @@ function M.nav(i)
 			return
 		end
 		local x = M.parse_line(linetext)
+		if x.file == '--' then
+			return
+		end
 		if b == vim.api.nvim_get_current_buf() then
 			vim.cmd('silent x')
 		end
