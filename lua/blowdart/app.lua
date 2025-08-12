@@ -40,14 +40,9 @@ end
 
 --- Create the marks list buffer.
 function M.create_buf(dir, slug)
-	local b = vim.api.nvim_create_buf(false, true)
-	-- local b = vim.api.nvim_create_buf(true, false) -- For debugging
-
 	local file = M.marks_file(dir, slug)
-	-- TODO not sure this is the best way set the file for the buf, but oh well.
-	vim.api.nvim_buf_call(b, function()
-		vim.cmd("e " .. file:gsub("%%", "\\%%"))
-	end)
+	local b = vim.fn.bufadd(file)
+	vim.api.nvim_set_option_value('buflisted', false, {buf = b})
 	vim.api.nvim_set_option_value('filetype', constants.FILETYPE, {buf = b})
 	vim.api.nvim_set_option_value('swapfile', false, {buf = b})
 
