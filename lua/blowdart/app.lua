@@ -135,6 +135,9 @@ function M.track_bufs()
 	vim.api.nvim_clear_autocmds({ group = constants.AUGROUP_BUFS })
 
 	local b, d = M.get_meta()
+	if not vim.api.nvim_buf_is_loaded(b) then
+		vim.fn.bufload(b)
+	end
 	vim.iter(vim.api.nvim_buf_get_lines(b, 0, -1, false))
 		:map(function(l) return M.parse_line(l).file end)
 		:enumerate()
