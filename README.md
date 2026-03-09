@@ -2,9 +2,9 @@
 
 Like harpoon but less fancy.
 
-Harpoon's UI is a simulated file built from persisted state. Blowdart's UI is
-its actual state file. How is that better? Not sure it is, but it was simpler
-to implement and becomes simpler to integrate with.
+Harpoon's UI is a simulated file built from persisted state. Blowdart's UI _IS_
+its state file. How is that better? Not sure it is, but it was simple to
+implement and becomes simpler to tweak how I wanted.
 
 Here's my config:
 ``` lua
