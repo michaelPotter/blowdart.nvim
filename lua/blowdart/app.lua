@@ -13,20 +13,21 @@ local M = {}
 ---
 --- In theory, you could monkey patch this for custom settings.
 ---
---- @return string, string|nil
+--- @return string, string?
 function M.key_by()
 	-- -- This is a possible alternative approach to help keep the marks list
 	-- -- file unique per project instead of per dir. Right now M.nav() does not support this
 	-- -- though, since nav is always relative to cwd. I've updated it so that M.nav() has the project dir available, but not entirely sure how to handle it.
 	-- return vim.fs.root(0, {'.git'}) or vim.uv.cwd()
-	return vim.uv.cwd()
+	local path, err = vim.uv.cwd()
+	if err or not path then error("blowdart: error getting cwd: " .. err, vim.log.levels.ERROR) end
+	return path, nil
 end
 
 --- Get the filepath where the marks list should be stored.
 function M.marks_file(dir, slug)
-	dir = dir:gsub("/", "%%")
-	local suffix = slug and ("-" .. slug) or ""
-	return vim.fs.joinpath(vim.fn.stdpath('state'), constants.STATE_DIR, dir .. suffix)
+	local file = dir:gsub("/", "%%") .. (slug and ("-" .. slug) or "")
+	return vim.fs.joinpath(vim.fn.stdpath('state'), constants.STATE_DIR, file)
 end
 
 --- Find the marks list buffer id if it is already open.
@@ -54,7 +55,7 @@ function M.create_buf(dir, slug)
 	-- Esc closes the marks list.
 	vim.keymap.set('n', '<esc>', function() vim.cmd('silent x') end, { buffer = b })
 
-	vim.api.nvim_create_autocmd({"BufWritePost"}, {
+	vim.api.nvim_create_autocmd("BufWritePost", {
 		callback = M.track_bufs,
 		buffer = b,
 		group = constants.AUGROUP_MAIN,
@@ -105,7 +106,7 @@ end
 --- Navigate to a marks list entry.
 function M.nav(i)
 	return function()
-		local b, d = M.get_meta()
+		local b, _ = M.get_meta()
 		if not vim.api.nvim_buf_is_loaded(b) then
 			vim.fn.bufload(b)
 		end
@@ -143,7 +144,7 @@ function M.track_bufs()
 		:enumerate()
 		:filter(function(_, f) return f ~= "" end)
 		:each(function(i, file)
-			vim.api.nvim_create_autocmd({"BufLeave"}, {
+			vim.api.nvim_create_autocmd('BufLeave', {
 				callback = function()
 					local pos = vim.api.nvim_win_get_cursor(0)
 					if not vim.api.nvim_buf_is_loaded(b) then
@@ -176,7 +177,7 @@ function M.mark()
 	else
 		-- Append before the first --, or the end of the buffer.
 		local i = 0
-		for k, l in pairs(lines) do
+		for _, l in pairs(lines) do
 			if l == "--" then
 				break
 			end
@@ -196,7 +197,7 @@ function M.window()
 
 	local height = 10;
 
-	local b, d = M.get_meta()
+	local b, _ = M.get_meta()
 
 	-- Close window if already open.
 	if vim.api.nvim_get_current_buf() == b then
@@ -224,7 +225,7 @@ function M.window()
 	vim.api.nvim_set_option_value('number', true, { win = win })
 
 	-- Close the window if it loses focus
-	vim.api.nvim_create_autocmd({"BufLeave"}, {
+	vim.api.nvim_create_autocmd("BufLeave", {
 		callback = function()
 			vim.api.nvim_win_close(win, true)
 		end,
