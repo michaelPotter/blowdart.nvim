@@ -151,7 +151,6 @@ function M.track_bufs()
 						vim.fn.bufload(b)
 					end
 					local updated = ("%s %d:%d"):format(file, pos[1], pos[2])
-					vim.api.nvim_buf_call(b, function() vim.cmd('silent e') end)
 					vim.api.nvim_buf_set_lines(b, i-1, i, false, { updated })
 					vim.api.nvim_buf_call(b, function() vim.cmd('silent w') end)
 				end,
