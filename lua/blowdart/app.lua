@@ -107,9 +107,7 @@ end
 function M.nav(i)
 	return function()
 		local b, _ = M.get_meta()
-		if not vim.api.nvim_buf_is_loaded(b) then
-			vim.fn.bufload(b)
-		end
+		if not vim.api.nvim_buf_is_loaded(b) then vim.fn.bufload(b) end
 		if b == 0 then
 			return
 		end
@@ -144,6 +142,7 @@ function M.track_bufs()
 		:enumerate()
 		:filter(function(_, f) return f ~= "" end)
 		:each(function(i, file)
+			-- Update the marks list when leaving a tracked buffer.
 			vim.api.nvim_create_autocmd('BufLeave', {
 				callback = function()
 					local pos = vim.api.nvim_win_get_cursor(0)
@@ -163,9 +162,7 @@ end
 --- Add the current location to the marks list
 function M.mark()
 	local b, d = M.get_meta()
-	if not vim.api.nvim_buf_is_loaded(b) then
-		vim.fn.bufload(b)
-	end
+	if not vim.api.nvim_buf_is_loaded(b) then vim.fn.bufload(b) end
 
 	vim.api.nvim_buf_call(b, function() vim.cmd('silent e') end)
 	local lines = vim.api.nvim_buf_get_lines(b, 0, -1, false)
